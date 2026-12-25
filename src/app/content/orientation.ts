@@ -10,13 +10,13 @@ export const ORIENTATION: WikiPart = {
       slug: 'what-is-quiblo',
       title: 'What Quiblo is',
       summary:
-        'A free, open-source Android IPTV client that plays playlists you supply yourself.',
+        'A free, open-source IPTV player for phones, televisions and computers that plays playlists you supply yourself.',
       sections: [
         {
           id: 'one-sentence',
           title: 'In one sentence',
           html: `
-<p><strong>Quiblo is a free, open-source, GPLv3-licensed Android IPTV client that plays Live TV,
+<p><strong>Quiblo is a free, open-source, GPLv3-licensed IPTV player that plays Live TV,
 video-on-demand and series from playlists the user supplies themselves.</strong></p>
 <p>It is a media player in the same category as VLC or Jellyfin. You give it a playlist or an
 account; it shows you what is in there and plays it. It has no opinion about, and no
@@ -24,24 +24,31 @@ knowledge of, what your playlist contains.</p>`,
         },
         {
           id: 'two-apps',
-          title: 'Two applications, one engine',
+          title: 'What it runs on',
           html: `
-<p>Quiblo ships as <em>two</em> Android applications built from one codebase:</p>
+<p>One repository, and a program for each kind of screen:</p>
 <table>
   <thead><tr><th>Build</th><th>Application id</th><th>For</th></tr></thead>
   <tbody>
     <tr><td><code>:app</code></td><td><code>dev.quiblo.player</code></td><td>Phones and tablets, portrait-first, touch</td></tr>
     <tr><td><code>:app-tv</code></td><td><code>dev.quiblo.tv</code></td><td>Android TV and Google TV, landscape, remote only</td></tr>
+    <tr><td><code>:app-remote</code></td><td><code>dev.quiblo.remote</code></td><td><a href="/wiki/quiblo-remote">Quiblo Remote</a>: a phone as the remote and the keyboard of the others. It plays nothing</td></tr>
+    <tr><td><code>web/desktop</code></td><td><code>dev.quiblo.desktop</code></td><td><a href="/wiki/computers">Windows, macOS and Linux</a>. Preview</td></tr>
+    <tr><td><code>web/webos</code></td><td><code>dev.quiblo.webos</code></td><td><a href="/wiki/lg-and-samsung">LG televisions</a> from 2020 on. Preview</td></tr>
+    <tr><td><code>web/tizen</code></td><td><code>QuibloIPTV.Quiblo</code></td><td><a href="/wiki/lg-and-samsung">Samsung televisions</a> from 2020 on. Preview</td></tr>
   </tbody>
 </table>
-<p>They are separate application ids, not build flavours. That means two installs, two
-databases and two launcher entries — and it means the phone APK installed on a television
+<p>The Android ones are separate application ids, not build flavours. That means separate installs,
+databases and launcher entries — and it means the phone APK installed on a television
 runs but never appears in the TV launcher, because it declares no leanback launcher
 category.</p>
-<p>What they share is everything that is not a screen: the data layer, the database, the
-source parsers, the player engine and every ViewModel. The television is a presentation
+<p>What the phone and the television share is everything that is not a screen: the data layer, the
+database, the source parsers, the player engine and every ViewModel. The television is a presentation
 layer and nothing more. <a href="/wiki/architecture-overview">Architecture</a> explains how
-that is enforced rather than merely intended.</p>`,
+that is enforced rather than merely intended.</p>
+<p>The last three are one web app in three packages, because neither LG nor Samsung runs Android. It is
+the television app again, written a second time and held to the same rules.
+<a href="/wiki/web-app">Beyond Android</a> has the reasons.</p>`,
         },
         {
           id: 'not',
@@ -166,12 +173,35 @@ the same standard as any other correctness rule:</p>
     backup file says so on screen: "Passwords are never written to the file — you will
     re-enter them after importing."</li>
 </ul>
-<p>The permissions the app requests are <code>INTERNET</code> and
-<code>ACCESS_NETWORK_STATE</code>. Two more arrive transitively — <code>WAKE_LOCK</code> from
-Media3, which is what stops the screen sleeping mid-playback, and a self-scoped signature
-permission from androidx that is not user-visible. There is no storage permission: file
-export and import go through the system document picker, so the file lands wherever the user
-chooses and the app never asks for access to anything else.</p>`,
+<p>Until 0.27.0 the second rule had a hole in it: the password was encrypted where it was kept, and also
+written in plain text inside the address of every stream in the database. It is in neither the database
+nor a backup now, and updating rewrote what older versions had stored. On computers, LG and Samsung there
+is no Android Keystore, and <a href="/wiki/computers#network">what stands in for it is weaker</a>.</p>`,
+        },
+        {
+          id: 'permissions',
+          title: 'What each app may do',
+          html: `
+<table>
+  <thead><tr><th>Permission</th><th>Phone</th><th>Television</th><th>Remote</th><th>What for</th></tr></thead>
+  <tbody>
+    <tr><td><code>INTERNET</code>, <code>ACCESS_NETWORK_STATE</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Your provider. In the remote, an LG in your home and nothing else</td></tr>
+    <tr><td><code>ACCESS_LOCAL_NETWORK</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>Android 17 and later. A playlist in your own home, <a href="/wiki/set-up-from-your-phone">the QR code</a>, and the LG</td></tr>
+    <tr><td>Bluetooth: <code>CONNECT</code>, <code>ADVERTISE</code></td><td>Yes</td><td>Yes</td><td>Yes</td><td>The <a href="/wiki/quiblo-remote">remote</a></td></tr>
+    <tr><td>Bluetooth: <code>SCAN</code>, marked as never used for location</td><td>—</td><td>—</td><td>Yes</td><td>Looking for Quiblo</td></tr>
+    <tr><td><code>REQUEST_INSTALL_PACKAGES</code></td><td>—</td><td>Yes</td><td>—</td><td>Updating itself. A television has no browser to do it with</td></tr>
+  </tbody>
+</table>
+<p>The ones Android asks you about are asked for on the screen that needs them, and refusing costs that
+screen and nothing else. A few more arrive with the libraries and are invisible: <code>WAKE_LOCK</code>, for one, is what stops the
+screen sleeping mid-playback. The build fails when a merged manifest holds one that is not on the
+list.</p>
+<p>There is no storage permission: file export and import go through the system document picker, so the
+file lands wherever the user chooses. And there is no location permission. The remote starts at Android
+12 for that reason alone: before it, Android called looking for a Bluetooth device <em>location</em> and
+asked for that.</p>
+<p>The programs that listen for a phone do so only while they have a reason to: a code on the screen, or
+Quiblo open in front of you. Nothing listens in the background.</p>`,
         },
       ],
     },
@@ -218,6 +248,9 @@ the code is held to, and two of them fail the build if broken.</p>
   <li><strong>The app never phones home.</strong> No analytics, no crash-reporting service, no
     telemetry, and no server of ours. Outbound traffic goes to hosts you entered
     yourself.</li>
+  <li><strong>What passes between your phone and your screen stays in your home.</strong> Setting a
+    television up by QR code, and pressing its buttons from a phone, goes from one device to the other
+    over your own network or over Bluetooth, sealed with a key only the two of them have.</li>
   <li><strong>One exception, and we name it rather than bury it.</strong> Unless you switch it
     off in Settings, the app asks our own GitHub releases page once each time it opens whether
     a newer version exists. It is a plain request for a public file — no identifier, no device
@@ -233,8 +266,8 @@ the code is held to, and two of them fail the build if broken.</p>
     film and series information, and channel logo lookup. Each needs a key or a switch from
     you, and neither sends anything about you — only the title being looked up.</li>
 </ul>
-<p>The permissions the app asks for are <code>INTERNET</code> and
-<code>ACCESS_NETWORK_STATE</code>. There is no storage permission: files are read and written
+<p><a href="/wiki/legal-and-licence#permissions">Every permission, and what it is for</a>. There is no
+storage permission: files are read and written
 through the system picker, so a file lands where you put it.</p>`,
         },
         {
@@ -304,17 +337,17 @@ way it does.</p>`,
   <thead><tr><th>Area</th><th>Decision</th></tr></thead>
   <tbody>
     <tr><td>Licence</td><td>GPLv3</td></tr>
-    <tr><td>Language</td><td>Kotlin</td></tr>
-    <tr><td>UI</td><td>Jetpack Compose, Material 3</td></tr>
-    <tr><td>Player</td><td>AndroidX Media3 / ExoPlayer</td></tr>
-    <tr><td>Platforms</td><td>Android phones, and Android TV / Google TV</td></tr>
-    <tr><td>minSdk</td><td>30 (Android 11)</td></tr>
+    <tr><td>Language</td><td>Kotlin. TypeScript where Android does not reach</td></tr>
+    <tr><td>UI</td><td>Jetpack Compose, Material 3. Preact in the web app</td></tr>
+    <tr><td>Player</td><td>AndroidX Media3 / ExoPlayer. Each set's own player in the web app</td></tr>
+    <tr><td>Platforms</td><td>Android phones, and Android TV / Google TV. Computers, LG and Samsung as previews</td></tr>
+    <tr><td>minSdk</td><td>30 (Android 11), and 31 for Quiblo Remote</td></tr>
     <tr><td>Sources</td><td>M3U/M3U8 (remote URL and local file), Xtream Codes API</td></tr>
     <tr><td>Guide</td><td>Xtream only. M3U playlists carry no schedule.</td></tr>
     <tr><td>Formats</td><td>HLS, DASH, raw MPEG-TS, progressive MP4/MKV. No DRM.</td></tr>
     <tr><td>Content types</td><td>Live TV, films, series</td></tr>
     <tr><td>Storage</td><td>Local only (Room), with manual export and import to a file</td></tr>
-    <tr><td>Distribution</td><td>GitHub Releases (APK)</td></tr>
+    <tr><td>Distribution</td><td>GitHub Releases</td></tr>
     <tr><td>Network</td><td>Direct client-to-provider. No proxy, no relay, no intermediary.</td></tr>
   </tbody>
 </table>
@@ -322,14 +355,18 @@ way it does.</p>`,
 overwhelmingly serve unencrypted streams, so DRM is substantial engineering work serving a
 near-empty use case here. <strong>Phones before television:</strong> identical data layer, far
 faster iteration, and none of the D-pad focus cost — the television inherits every
-<code>:core:*</code> module unchanged.</p>`,
+<code>:core:*</code> module unchanged.</p>
+<p><strong>The scope is frozen, and it does change.</strong> Each change is a dated amendment in
+<code>docs/FREEZE.md</code> that says what it decided, why, and what it cost. There are twenty so far. The
+last seven, all from December 2026, are what brought the QR code, the desktop, LG and Samsung, and the
+remote.</p>`,
         },
         {
           id: 'invariants',
           title: 'The architectural invariants',
           html: `
-<p>Six rules that hold at every commit. A change that breaks one is a design regression
-regardless of whether the tests pass.</p>
+<p>Six rules that hold at every commit, in Kotlin and in TypeScript. A change that breaks one is a design
+regression regardless of whether the tests pass.</p>
 <ol>
   <li><strong>No UI code in <code>:core:*</code>.</strong> No Compose import, no Android
     <code>Context</code> beyond what Room and DataStore require. We check this at build time,
@@ -363,6 +400,8 @@ host they did not enter themselves.</p>
 <p>This must hold <strong>on a phone and on a television</strong>, with the television driven
 by a remote alone.</p>
 </blockquote>
+<p>That is the bar for version 1.0, and it is about the Android apps. The previews for computers, LG and
+Samsung do not hold it up.</p>
 <p>Everything in <a href="/wiki/acceptance">Acceptance</a> exists to make that testable rather
 than a matter of opinion.</p>`,
         },

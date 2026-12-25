@@ -20,7 +20,7 @@ than being copied across thirty build files:</p>
 <table>
   <thead><tr><th>Plugin</th><th>Applied to</th></tr></thead>
   <tbody>
-    <tr><td><code>quiblo.android.application</code></td><td>The two apps</td></tr>
+    <tr><td><code>quiblo.android.application</code></td><td>The three apps</td></tr>
     <tr><td><code>quiblo.android.library</code></td><td>Android libraries</td></tr>
     <tr><td><code>quiblo.android.feature</code></td><td>Feature modules — library plus Compose</td></tr>
     <tr><td><code>quiblo.android.core</code></td><td>Core modules</td></tr>
@@ -42,16 +42,24 @@ compile.</p>`,
 <pre><code>./gradlew build detektAll coverageAll lint</code></pre>
 <p>It compiles everything, runs every unit test, runs detekt across all modules, checks
 coverage thresholds and runs Android Lint.</p>
-<p><strong>CI runs the same gate on every push and every pull request</strong>, and adds three
-checks that only make sense against the whole tree:</p>
+<p>The web app has its own, run in <code>web/</code>, and a change there has to pass it instead:</p>
+<pre><code>npm run check</code></pre>
+<p><strong>CI runs both on every push and every pull request that touches code</strong>, and adds
+the checks that only make sense against the whole tree:</p>
 <ul>
   <li><strong>Wrapper validation</strong> — the Gradle wrapper jar is checked against its
     published checksums.</li>
   <li><strong>A leak guard</strong> — no playlist, provider host or credential-bearing URL may
     enter the repository. Cheap to check on a commit, expensive to remove from history
     later.</li>
-  <li><strong>A licence-header check</strong> over every tracked Kotlin file, which is how a
-    new module joins without one.</li>
+  <li><strong>A licence-header check</strong> over every tracked source file, Kotlin, TypeScript and
+    Rust alike, which is how a new module joins without one.</li>
+  <li><strong>The permissions in each merged manifest</strong>, against a written list. A library can
+    add one, and nobody would see it in a diff of ours.</li>
+  <li><strong>Attribution</strong> — every dependency of the apps and of the desktop program has its
+    licence on the licences screen.</li>
+  <li><strong>The packages for LG and Samsung</strong>, built and inspected, and the Rust half's
+    tests.</li>
 </ul>
 <p>Run the gate locally before pushing anyway. CI is the backstop, not the loop — waiting ten
 minutes to be told about a formatting violation is a bad way to spend an afternoon.</p>`,
@@ -113,6 +121,9 @@ real SQLite: asserting one query plan is not worth a database per test.</p>
 <p>Robolectric is used, but only where the question genuinely needs a framework — resolving a
 real Koin graph, and measuring a scrolling list frame by frame. Both are things a mock cannot
 answer by construction, which is the bar for reaching for it.</p>
+<p>The web app's tests are Vitest, and the Rust half has Rust's own. Where a rule exists in both
+languages its tests were ported with it, and <a href="/wiki/phone-and-screen#conversation">the
+remote's conversation</a> is held to one recording in all three.</p>
 <p>Coverage thresholds apply where they mean something. The two parsers carry our highest
 coverage — <code>:source:m3u</code> around 98%, <code>:source:xtream</code>
 around 84% — because they are pure JVM, deterministic, and face hostile input. UI modules are
@@ -303,7 +314,9 @@ so it either passes or does not.</p>
 <p>each with both an M3U source and an Xtream source configured, on a fresh install and on an
 upgrade.</p>
 <p><strong>A green phone sweep is not a v1.0.</strong> Since the television entered scope,
-there are three rows and the release waits for all of them.</p>`,
+there are three rows and the release waits for all of them.</p>
+<p>Computers, LG and Samsung are not rows. They have criteria of their own, ship as
+<a href="/wiki/web-app#preview">previews</a>, and version 1.0 does not wait for them.</p>`,
         },
         {
           id: 'sweep',
@@ -339,16 +352,24 @@ it stands.</p>`,
           id: 'artifacts',
           title: 'What ships',
           html: `
-<p>Two APKs per release — the phone build and the television build — published to GitHub
-Releases, each with a <code>.sha256</code> beside it. There is no store listing.</p>
-<p>Those asset names are a contract rather than a convention: the app reads the same releases
-page to find out whether it is out of date, matches <code>quiblo-tv-v</code> or
-<code>quiblo-v</code> to pick its own build, and verifies the published checksum before the
-television hands anything to the installer. A release that renamed an asset would break the
-update path silently.</p>
-<p>Both are R8-minified and both are size-budgeted. The television APK being <em>smaller</em>
-than the phone's, despite depending on every feature module, is the standing confirmation
-that R8 really does strip the phone UI it never references.</p>`,
+<p>Three APKs — the phone, the television and Quiblo Remote — an <code>.ipk</code> for LG and an
+unsigned <code>.wgt</code> for Samsung, all of one version, published to GitHub Releases, each with a
+<code>.sha256</code> beside it. There is no store listing.</p>
+<p>Those asset names are a contract rather than a convention: the apps read the same releases
+page to find out whether they are out of date, match <code>quiblo-tv-v</code>,
+<code>quiblo-v</code> or <code>quiblo-desktop-v</code> to pick their own build, and the television
+verifies the published checksum before it hands anything to the installer. A release that renamed an
+asset would break the update path silently.</p>
+<p>The APKs are R8-minified, and each has a budget of 25 MB. The television APK being
+<em>smaller</em> than the phone's, despite depending on nearly every feature module, is the standing
+confirmation that R8 really does strip the phone UI it never references.</p>
+<h4>The desktop installers are started by hand</h4>
+<p>They need a Windows, a macOS and a Linux machine for something like ten minutes each, which is a
+lot to spend on a release that changed one word on the phone. So somebody asks for them, for a release
+that already exists:</p>
+<pre><code>gh workflow run desktop.yml -f tag=v0.39.0</code></pre>
+<p>The desktop app only offers an update that has a file for it, so a release without them says nothing
+to anybody on a computer.</p>`,
         },
         {
           id: 'signing',
@@ -588,6 +609,17 @@ does this" and "I watched it do this" is where the interesting bugs live.</p>`,
   <dt>EPG</dt>
   <dd>Electronic Programme Guide. What is on now, and what is on next.</dd>
 
+  <dt>Preview</dt>
+  <dd>A platform that ships before it has been swept on real hardware. Computers, LG and Samsung are
+    previews. It says nothing about the version, which is the same as the Android apps'.</dd>
+
+  <dt>webOS, Tizen</dt>
+  <dd>The systems LG's and Samsung's televisions run. Neither runs Android apps.</dd>
+
+  <dt>Quiblo Remote</dt>
+  <dd><a href="/wiki/quiblo-remote">The app</a> that makes a phone the remote and the keyboard of Quiblo
+    on another screen.</dd>
+
   <dt>Panel</dt>
   <dd>The provider's server. Also, loosely, the provider.</dd>
 
@@ -608,8 +640,8 @@ does this" and "I watched it do this" is where the interesting bugs live.</p>`,
     every row id.</dd>
 
   <dt>Refresh</dt>
-  <dd>Re-fetching a source's catalogue and replacing it wholesale. The only bulk network
-    operation in the app.</dd>
+  <dd>Re-fetching a source's catalogue. The one you ask for replaces it wholesale; the one at launch
+    merges what changed. The only bulk network operation in the app.</dd>
 
   <dt>Zap</dt>
   <dd>Moving up or down through the channel list from inside the player. Live only.</dd>
@@ -623,7 +655,8 @@ does this" and "I watched it do this" is where the interesting bugs live.</p>`,
     run again by CI on every push and pull request.</dd>
 
   <dt>Profile</dt>
-  <dd>Who is watching. Owns favourites and resume points; everything else on a device is
+  <dd>Who is watching. Owns favourites, resume points, suggestions, category edits and everything about
+    how the app looks and plays. Playlists, the Movie Database key and the playback log are
     shared.</dd>
 
   <dt>Guest</dt>

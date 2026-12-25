@@ -15,41 +15,49 @@ const FONT_SMALL =
 /** The layer cake, and the rule that keeps the two frontends cheap. */
 export const MODULE_GRAPH = `
 <figure class="diagram">
-<svg viewBox="0 0 760 430" role="img" aria-label="Module dependency graph: two applications over shared feature, source and core layers">
+<svg viewBox="0 0 760 430" role="img" aria-label="Module dependency graph: the phone and the television over shared feature, source and core layers, and Quiblo Remote beside them over the remote's own core module">
   <g stroke="currentColor" fill="none" stroke-opacity="0.35">
-    <rect x="60"  y="20"  width="280" height="52" rx="10"/>
-    <rect x="420" y="20"  width="280" height="52" rx="10"/>
-    <rect x="60"  y="120" width="640" height="52" rx="10"/>
-    <rect x="60"  y="220" width="300" height="52" rx="10"/>
-    <rect x="400" y="220" width="300" height="52" rx="10"/>
-    <rect x="60"  y="320" width="640" height="72" rx="10"/>
+    <rect x="30"  y="20"  width="210" height="52" rx="10"/>
+    <rect x="270" y="20"  width="210" height="52" rx="10"/>
+    <rect x="530" y="20"  width="200" height="52" rx="10"/>
+    <rect x="30"  y="120" width="450" height="52" rx="10"/>
+    <rect x="30"  y="220" width="210" height="52" rx="10"/>
+    <rect x="270" y="220" width="210" height="52" rx="10"/>
+    <rect x="530" y="220" width="200" height="52" rx="10"/>
+    <rect x="30"  y="320" width="450" height="72" rx="10"/>
   </g>
 
   <g ${FONT} text-anchor="middle">
-    <text x="200" y="43">:app</text>
-    <text x="560" y="43">:app-tv</text>
-    <text x="380" y="143">:feature:*</text>
-    <text x="210" y="243">:source:*</text>
-    <text x="550" y="243">:core:media</text>
-    <text x="380" y="350">:core:model · :core:data · :core:database</text>
-    <text x="380" y="372">:core:datastore · :core:network · :core:common</text>
+    <text x="135" y="43">:app</text>
+    <text x="375" y="43">:app-tv</text>
+    <text x="630" y="43">:app-remote</text>
+    <text x="255" y="143">:feature:*</text>
+    <text x="135" y="243">:source:*</text>
+    <text x="375" y="243">:core:media</text>
+    <text x="630" y="243">:core:remote</text>
+    <text x="255" y="350">:core:model · :core:data · :core:database</text>
+    <text x="255" y="372">:core:datastore · :core:network · :core:common</text>
   </g>
 
   <g ${FONT_SMALL} text-anchor="middle">
-    <text x="200" y="61">phone · dev.quiblo.player</text>
-    <text x="560" y="61">television · dev.quiblo.tv</text>
-    <text x="380" y="161">browse, live, vod, series, player, sources, settings, favorites</text>
-    <text x="210" y="261">m3u · xtream · iptvorg · api</text>
-    <text x="550" y="261">the player engine, behind an interface</text>
+    <text x="135" y="61">phone · dev.quiblo.player</text>
+    <text x="375" y="61">television · dev.quiblo.tv</text>
+    <text x="630" y="61">remote · dev.quiblo.remote</text>
+    <text x="255" y="161">browse, live, vod, series, player, sources, settings and more</text>
+    <text x="135" y="261">m3u · xtream · tmdb · iptvorg</text>
+    <text x="375" y="261">the player engine</text>
+    <text x="630" y="261">what a phone and a screen say</text>
   </g>
 
   <g stroke="currentColor" stroke-opacity="0.45" fill="none" marker-end="url(#arrow)">
-    <path d="M200 72 L200 120"/>
-    <path d="M560 72 L560 120"/>
-    <path d="M300 172 L240 220"/>
-    <path d="M460 172 L520 220"/>
-    <path d="M210 272 L300 320"/>
-    <path d="M550 272 L460 320"/>
+    <path d="M135 72 L135 120"/>
+    <path d="M375 72 L375 120"/>
+    <path d="M630 72 L630 220"/>
+    <path d="M455 72 L560 220"/>
+    <path d="M190 172 L150 220"/>
+    <path d="M320 172 L360 220"/>
+    <path d="M135 272 L190 320"/>
+    <path d="M375 272 L320 320"/>
   </g>
 
   <defs>

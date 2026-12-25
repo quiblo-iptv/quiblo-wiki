@@ -6,7 +6,7 @@ export const UI_PACKAGES: readonly ApiPackage[] = [
     module: ':feature:*',
     packageName: 'dev.quiblo.feature.*',
     layer: 'feature',
-    summary: 'The ViewModels, and the state they expose. Shared by both applications.',
+    summary: 'The ViewModels, and the state they expose. Shared by the phone and the television.',
     detail: `
 <p>These hold no Compose types, which is what lets the television reuse every one of them
 unchanged. <strong>Do not fork them.</strong> The moment there are two
@@ -310,6 +310,70 @@ pass, so it costs nothing to know.</p>`,
         name: 'QuibloTvApplication / TvMainActivity',
         kind: 'class',
         summary: 'Koin startup, and the single landscape-locked activity.',
+      },
+      {
+        name: 'SetupServer / SetupKey',
+        kind: 'class',
+        summary: 'The page behind the QR code: one page out, one sealed form in, and closed.',
+        detail: `
+<p>Exists while the code is on the screen and binds to the home network's address alone. The key is in
+the part of the link a browser never sends. See
+<a href="/wiki/phone-and-screen#form">One page and one form</a>.</p>`,
+      },
+      {
+        name: 'TvReceiver',
+        kind: 'class',
+        summary: 'Lets phones with Quiblo Remote find this television, and does what they press.',
+        detail: `
+<p>Only while Quiblo is on the screen, and then once a phone is known or while the page that asks for one
+is open. The radio is behind <code>RemoteRadio</code>, which is what makes the rest testable.</p>`,
+      },
+    ],
+  },
+
+  {
+    id: 'app-remote',
+    module: ':app-remote',
+    packageName: 'dev.quiblo.remote',
+    layer: 'app',
+    summary: 'Quiblo Remote: a phone as the remote and the keyboard of Quiblo elsewhere.',
+    detail: `
+<p>It has no catalogue, no player and no source, and it depends on no module that does. What it says to a
+Quiblo is <code>:core:remote</code>. What is here is the radios and two screens.</p>`,
+    types: [
+      {
+        name: 'RemoteLink',
+        kind: 'class',
+        summary: 'Finds the Quiblos that are near and is the remote of one of them.',
+        detail: `
+<p>The last one used is connected to by itself. Any other is only asked its name, for the list, and
+nothing more until it is tapped. One connection at a time, and none while the app is not on the
+screen.</p>`,
+      },
+      {
+        name: 'QuibloRadio',
+        kind: 'interface',
+        summary: 'What carries messages to a Quiblo and back. There are two.',
+        members: [
+          { name: 'look(isLooking)', summary: 'Starts and stops looking. Nothing looks while a call is open.' },
+          { name: 'call / send / hangUp', summary: 'One conversation, by the address the radio found.' },
+        ],
+      },
+      {
+        name: 'BluetoothQuibloRadio',
+        kind: 'class',
+        summary: 'Bluetooth Low Energy, for Android TV and Windows.',
+        detail: `
+<p>What Bluetooth calls a Quiblo changes every few minutes, so nothing may remember one by its address.
+The id it says for itself is the only name that lasts.</p>`,
+      },
+      {
+        name: 'HomeQuibloRadio / HomeNetwork',
+        kind: 'class',
+        summary: 'The network at home, for LG. It asks for a Quiblo by name and calls only an address at home.',
+        detail: `
+<p><strong>The check is <code>HomeProtocol.isAtHome</code>, and it stays in one place.</strong> It stands
+where a permission used to. See <a href="/wiki/phone-and-screen#at-home">why</a>.</p>`,
       },
     ],
   },

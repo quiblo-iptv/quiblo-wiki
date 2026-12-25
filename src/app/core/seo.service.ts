@@ -171,7 +171,7 @@ export function pageMeta(url: string): { title: string; description: string } {
    * because almost nobody is searching for the name yet.
    */
   return {
-    title: 'Quiblo — free, open source IPTV player for Android and Android TV',
+    title: 'Quiblo — free, open source IPTV player for phones, TVs and computers',
     description: FALLBACK,
   };
 }

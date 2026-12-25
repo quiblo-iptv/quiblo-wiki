@@ -16,15 +16,227 @@ export const RELEASE_NOTES: WikiPage = {
   slug: 'release-notes',
   title: 'Release notes',
   summary:
-    'Every version of Quiblo and what it added, newest first — including the alpha that is not on the releases page yet.',
+    'Every version of Quiblo and what it added, newest first.',
   sections: [
     {
-      id: 'alpha',
-      title: 'The current alpha — whose settings are these',
+      id: 'v0-39',
+      title: '0.39.0 — Quiblo Remote, and a desktop program that lets your phone in',
       html: `
-<p><strong>This is not on the releases page yet.</strong> It is one round of work waiting on a
-merge. Everything below it has shipped.</p>
+<h3>Quiblo Remote, an app of its own for your phone</h3>
+<p>The arrows, the volume and your own keyboard, in any language. It talks to Quiblo on Android TV
+and on Windows over Bluetooth, and to an LG over your own Wi-Fi. There is nothing to pair in the
+system's settings: open <em>Quiblo Remote</em> in Quiblo's settings, compare a number once, and from
+then on it connects by itself. What you type is sealed for that one Quiblo.
+<a href="/wiki/quiblo-remote">Quiblo Remote</a> has the steps.</p>
 
+<h3>One <em>Allow</em> on Windows</h3>
+<p>The firewall of Windows used to keep phones away from the page behind the QR code, without
+saying so. Quiblo looks first now, and when it would, the screen has an <em>Allow</em> button. Press
+it, say Yes to Windows, and the code appears. It is for Quiblo alone and for devices on your own
+network.</p>
+
+<h3>A window with no bar over the picture</h3>
+<p>On Windows and Linux the desktop program draws its own frame. The picture begins at the very top
+and three quiet buttons float in the corner, leaving with the controls while you watch. On macOS the
+system's bar stays for now.</p>
+
+<h3>Fixed</h3>
+<ul>
+  <li>The screen with the QR code says what to do when its page does not open. Android 17 and iPhones
+      can keep the phone's browser away from your own network, and the browser only says that it
+      cannot connect.</li>
+  <li>The light round the search field on computers, LG and Samsung is the television app's: a point
+      that glows and fades behind itself, where it was a white dash.</li>
+</ul>`,
+    },
+    {
+      id: 'v0-38',
+      title: '0.38.0 — computers, LG and Samsung, and sixty-nine things put right',
+      html: `
+<h3>Set your television up from your phone</h3>
+<p>Point the phone's camera at the QR code on the television and type your playlist, account and
+Movie Database key there instead of with the remote. The page comes from the television itself, over
+your home network. No server is involved, the page stops working as soon as you have saved, and what
+you type is sealed with a key that is only in the code.
+<a href="/wiki/set-up-from-your-phone">How it works</a>.</p>
+
+<h3>Quiblo for computers, LG and Samsung</h3>
+<p>The television app again, with the same screens, for everything that is not Android: an installer
+for Windows, macOS and Linux, an <code>.ipk</code> for LG and a <code>.wgt</code> for Samsung, both
+for sets from 2020 on. <strong>These are previews.</strong>
+<a href="/wiki/computers">Computers</a> and <a href="/wiki/lg-and-samsung">LG and Samsung</a> say what
+each can do and what it has been tried on.</p>
+
+<h3>The phone app can be a Bluetooth keyboard</h3>
+<p><em>Settings, Phone as a remote</em> turns an Android phone into a Bluetooth remote and keyboard
+for any television that takes one. Nothing is installed on the television.</p>
+
+<h3>Your catalogue is safer</h3>
+<ul>
+  <li><strong>A slow provider no longer empties your films.</strong> A list that timed out was taken
+      to mean that there were none. What you had is kept now, and the rest is still brought up to
+      date.</li>
+  <li><strong>A film shows what your provider says about it</strong>: its plot, genre, cast and
+      running time, with no Movie Database key needed.</li>
+  <li><strong>Your place in a film belongs to the account it was made on.</strong> Providers number
+      their films from one, so after changing provider a film you had never opened could offer
+      Resume.</li>
+  <li><strong>A provider that refuses you no longer blocks the others.</strong></li>
+  <li><strong>New episodes show up without restarting the app</strong>, and every quality of a channel
+      keeps working after a refresh.</li>
+  <li><strong>Accounts with a symbol in the password play.</strong> With a <code>#</code>,
+      <code>/</code>, <code>?</code>, <code>%</code> or a space in it, everything was listed and
+      nothing played.</li>
+</ul>
+
+<h3>Names are read better</h3>
+<ul>
+  <li>Different titles are no longer taken for one. Arabic series were told apart by their number
+      alone, and titles in capitals lost their first word.</li>
+  <li>Films with a year or an accent in their name are shown and found: <em>1917</em>, <em>Blade
+      Runner 2049</em>, <em>Amélie</em>.</li>
+  <li>Channels are never merged now. Only films and series have a screen that offers the other
+      copies.</li>
+</ul>
+
+<h3>On the television</h3>
+<ul>
+  <li>The remote goes the way it points on a set in Arabic, Hebrew or Persian. Left and right were
+      reversed on the bar.</li>
+  <li>Coming back from a channel lands on it, and up and down from Favourites stay on channels.</li>
+  <li>Down and OK after the last field saves the form. It used to press <em>Not now</em>.</li>
+  <li>Back takes one step at a time again on televisions with Android 16.</li>
+  <li>What is on now can be read beside the channel list, and settings and playlists open with the
+      remote on something.</li>
+</ul>
+
+<h3>In the player</h3>
+<ul>
+  <li>A channel the server closes comes back by itself. A paused film no longer starts on its
+      own.</li>
+  <li>Quick skips add up, and dragging the phone's timeline moves the film once.</li>
+  <li>Subtitles stay on after a hiccup, and none stays on the screen after its film.</li>
+  <li>Pulling the headphones out pauses.</li>
+  <li>A film you finished leaves <em>Continue watching</em>.</li>
+</ul>
+
+<h3>Everywhere</h3>
+<p>A playlist in your own home works on Android 17, which keeps apps off the home network until you
+allow it: Quiblo asks before it loads one, and never if your playlists are on the internet. The app
+opens again on a device that has lost its encryption keys. A backup brings back both accounts of two
+with the same provider. The whole list, one line for each of the sixty-nine, is in the
+<a href="https://github.com/quiblo-iptv/quiblo-app/blob/main/CHANGELOG.md">changelog</a>.</p>`,
+    },
+    {
+      id: 'v0-37',
+      title: '0.37.0 — the phone has a Home',
+      html: `
+<p>The first tab, and where the phone app now opens. Across the top, featured titles from your own
+catalogue, with their picture, score and plot: swipe between them, tap Play or the heart, or shuffle
+for five more. Under them, what you were halfway through, and then the television's shelves:
+<em>Popular Movies</em> and <em>Popular Series</em>, <em>Recently Added</em>, and <em>You May
+Like</em>, which says under each title what you watched that put it there.</p>
+<p>Shelves that need The Movie Database appear once you have added a key, and a shelf with nothing on
+it is not drawn. Home cannot be hidden. Live, Movies, Series and Favourites still can.</p>`,
+    },
+    {
+      id: 'v0-36',
+      title: '0.36.0 to 0.36.2 — the phone in the television\'s clothes, and a catalogue that is up to date',
+      html: `
+<p><strong>What your provider published today is in the app today.</strong> The catalogue used to be
+read again every four days unless you pressed refresh. Quiblo now asks every provider what is new each
+time it is opened, while the splash is on screen, and again when you come back after more than a
+quarter of an hour. The app never waits longer than five seconds for it, and when there is nothing new
+nothing is touched. <a href="/wiki/getting-started#what-costs">What costs a request</a> has the
+numbers.</p>
+<p><strong>The phone looks like the television.</strong> The same ink background, warm white text and
+one amber light, with a floating bar whose soft pill slides to the tab you choose. The app's own
+colours are the default on Android 12 and later, and the wallpaper's are a switch in Settings.</p>
+<p><strong>Choosing who is watching looks like the television too</strong>: round tiles, then <em>Add
+profile</em>, then <em>Guest</em>, and twelve faces made from the name you type.</p>
+<p>Fixed: a film you backed out of could go on playing behind the catalogue; an episode the provider
+answered with nothing is asked for again instead of being called a format Quiblo cannot play; the
+first screens of a new install were black on ink.</p>`,
+    },
+    {
+      id: 'v0-33',
+      title: '0.33.0 to 0.34.1 — a new look, and a new bar',
+      html: `
+<p>The mark is a television screen whose corner turns into the tail of a Q, where a ring and a play
+button read as a magnifying glass. Ink, warm white and one amber light replace the indigo and purple.
+The intro draws the mark and then dives through its screen into your catalogue, already drawn behind
+it.</p>
+<p>The television's bar is the logo, then Home, Search, Live, Movies, Series and Favourites as words,
+with one soft pill that slides to the selected tab. <strong>Back now comes to rest on Home</strong>,
+where the app opens. Search keeps its field at the top left, and <em>Include TV</em> is there on every
+search.</p>`,
+    },
+    {
+      id: 'v0-30',
+      title: '0.30.0 to 0.32.0 — focus that glides, and a cover above the shelves',
+      html: `
+<p>The white frame round the focused poster travels from one to the next instead of vanishing and
+appearing, and rows glide under it. Above Movies and Series stands the focused title: its picture in
+the corner of the screen, and its name, year, rating, score and plot on the left. The plot is asked
+for only once you rest on a title, so walking a row costs nothing.</p>
+<p>The light round the picture drifts slowly rather than following every cut.</p>
+<p>Fixed: films and episodes no longer stutter after a skip or when resumed, because both now land on
+a keyframe. A poster whose link is dead shows the Movie Database's instead of a grey box.</p>`,
+    },
+    {
+      id: 'v0-28',
+      title: '0.28.0 to 0.29.0 — playback that explains itself',
+      html: `
+<p><strong>Playback info</strong> is a button in the player that opens a see-through panel with
+everything the player knows: the decoder, the frames shown and dropped each second, how much is
+buffered, how fast data arrives, every retry, and the screen's refresh rate against the film's. What
+would explain a stutter is in amber. It is meant to be photographed for a bug report, and it never
+shows a stream's address or an account.</p>
+<p><strong>The television switches to the film's frame rate.</strong> A film at 24 frames a second on
+a 60&nbsp;Hz screen holds them unevenly, which shows as a stutter on every pan. The screen may go black
+for a moment as it changes. On by default, and <em>Match frame rate</em> in Settings turns it off.</p>
+<p>Fixed: the second film on the television no longer plays at a low frame rate. It was found with the
+panel above.</p>`,
+    },
+    {
+      id: 'v0-27',
+      title: '0.27.0 to 0.27.4 — whose side the problem is on',
+      html: `
+<h3>When a stream fails, Quiblo says whose side it is</h3>
+<p>Your connection, your subscription, your provider, or Quiblo, with one sentence and one thing to
+do: <em>Your subscription ended on 2 October</em>, <em>Your account is already in use on 2 of 2
+allowed screens</em>. To find out it asks the provider about the account once, and at most once a
+minute. <strong>It never guesses</strong>: when the evidence does not settle it, it says <em>Not
+sure</em> and shows what it found.</p>
+
+<h3>Your Xtream password is no longer stored in plain text</h3>
+<p>It was meant to live only in the encrypted store, and it did, but it was also written into the
+database inside the address of every channel, film and episode, and from there into your watch history
+and your backups. The address is put together at the moment something plays now, and kept only in
+memory. Updating rewrites what older versions stored.</p>
+
+<h3>Sources and profiles can be edited</h3>
+<ul>
+  <li>A source's name, address, username and password can be changed without losing a favourite or a
+      place in a film.</li>
+  <li>A profile can be renamed, given a new face, or deleted with everything it kept.</li>
+</ul>
+
+<h3>Live channels</h3>
+<ul>
+  <li>They play on accounts that only allow HLS, and use HLS where they can. Each account has a
+      <em>Live channels</em> setting for the provider that says one thing and serves another.</li>
+  <li>A channel you are not watching no longer holds your account's one connection.</li>
+  <li>A channel that falls behind jumps to live instead of failing after three tries.</li>
+</ul>
+<p>The four releases after it were found by using it: an upgrade that took hours on a large account, a
+slow film given up on after twelve seconds, a film that stuttered after a skip, and favourites missing
+from the phone.</p>`,
+    },
+    {
+      id: 'v0-26',
+      title: '0.26.0 to 0.26.3 — whose settings are these',
+      html: `
 <h3>Settings are yours, not the television's</h3>
 <p>A profile used to carry your favourites and your resume points and nothing else. Everything
 else — your theme, how far the skip buttons jump, which writing systems you had hidden, which
@@ -87,7 +299,11 @@ this existed and is worth keeping honest.</p>
       <em>Movies</em> and <em>Series</em> were there on a phone and on the emulator and gone on the
       television: the poster row was a fixed size, so on a shorter panel it did not fit under the
       search field. The tiles are now sized from the room the row is actually given.</li>
-</ul>`,
+</ul>
+<p>The three releases after it: the launch screen became the loading rather than something in front of
+it, a tab you come back to no longer reads the catalogue again, Back hides the player's controls when
+they are focused, and a category list that fails to load no longer collapses a whole catalogue into
+one heap.</p>`,
     },
     {
       id: 'v0-25',

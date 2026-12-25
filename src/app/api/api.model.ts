@@ -61,6 +61,6 @@ export const LAYER_LABELS: Record<Layer, string> = {
 export const LAYER_BLURBS: Record<Layer, string> = {
   core: 'Domain types, storage, playback and networking. No UI, enforced by the build.',
   source: 'The protocol layer: one implementation per playlist or panel format.',
-  feature: 'ViewModels and the state they expose. Shared by both applications.',
+  feature: 'ViewModels and the state they expose. Shared by the phone and the television.',
   app: 'Assembly and presentation. The only layer that knows about screens.',
 };

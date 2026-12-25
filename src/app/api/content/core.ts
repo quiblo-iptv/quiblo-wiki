@@ -346,7 +346,7 @@ format" has nothing to act on.</p>`,
     module: ':core:database',
     packageName: 'dev.quiblo.core.database',
     layer: 'core',
-    summary: 'Room: entities, DAOs and eleven migrations.',
+    summary: 'Room: entities, DAOs, and a migration for every version there has been.',
     detail: `
 <p>Destructive migration is deliberately <strong>not</strong> enabled — dropping a user's
 sources on a schema change would be data loss. The schema JSON is exported and committed, and
@@ -564,6 +564,65 @@ pure-JVM parsers be tested without a network or an Android runtime.</p>`,
         name: 'AndroidConnectivityChecker',
         kind: 'class',
         summary: 'Whether there is a usable network, so an error can say which failure it was.',
+      },
+    ],
+  },
+
+  {
+    id: 'core-remote',
+    module: ':core:remote',
+    packageName: 'dev.quiblo.core.remote',
+    layer: 'core',
+    summary: 'What a phone and a Quiblo say to each other, both ends of it, with no radio in it.',
+    detail: `
+<p>Pure JVM, so a whole pairing runs in a unit test with neither a phone nor a television.
+<a href="/wiki/phone-and-screen#conversation">The conversation itself</a> is described in the wiki.</p>
+<p><strong>The bytes are a contract with phones that are already out there.</strong> The same recording is
+tested here, in Rust and in TypeScript. When it has to change, <code>RemoteProtocol.VERSION</code> changes
+with it.</p>`,
+    types: [
+      {
+        name: 'RemoteProtocol',
+        kind: 'object',
+        summary: 'The rules, the version, and the longest a message may be.',
+      },
+      {
+        name: 'HomeProtocol',
+        kind: 'object',
+        summary: 'How the same messages travel over the network at home.',
+        members: [
+          { name: 'isAtHome(address)', summary: 'Whether no router would carry it any further. The one thing that keeps Quiblo Remote in the house.' },
+        ],
+      },
+      {
+        name: 'PhoneSide',
+        kind: 'class',
+        summary: "The phone's end of one connection.",
+        detail: `
+<p><code>mayPair</code> is false for a Quiblo that only happens to be near. It is asked its name and
+nothing else, so walking past a neighbour's television asks the neighbour no question.</p>`,
+      },
+      {
+        name: 'QuibloSide / QuibloReceiver',
+        kind: 'class',
+        summary: "Quiblo's end of one connection, and every phone that is near it.",
+        detail: `
+<p>One question at a time. A second phone would change the number under somebody's thumb.</p>`,
+      },
+      {
+        name: 'SharedKey',
+        kind: 'class',
+        summary: 'What the two have in common once somebody has said yes, and what each connection is sealed with.',
+      },
+      {
+        name: 'Chance',
+        kind: 'interface',
+        summary: 'Where keys and random numbers come from. A test hands in the recorded ones.',
+      },
+      {
+        name: 'RemoteButton / ButtonState',
+        kind: 'enum',
+        summary: 'What there is to press, and whether it is going down, still down or coming up.',
       },
     ],
   },

@@ -16,14 +16,14 @@ export const STORY: WikiPart = {
           id: 'claim',
           title: 'The claim, narrowed until it is true',
           html: `
-<p>Quiblo is a working IPTV player for phones and televisions, and most of its code was written
+<p>Quiblo is a working IPTV player for phones, televisions and computers, and most of its code was written
 by an AI agent. That sentence belongs to a genre — the weekend app, described to a model and
 shipped — and every post in that genre is read by an engineer hunting for the part that is not
 true. So here is the narrower claim, which is the one we can support:</p>
 <blockquote><p>The leverage was real. The verification was not optional. Every defect worth
 naming on this page was caught by something other than the model that wrote it.</p></blockquote>
 <p>This page is written from the record rather than from memory. The record is the reason it can
-be written at all: fourteen dated plan documents, nine amendments to a frozen scope, an
+be written at all: a dated plan for every round of work, twenty amendments to a frozen scope, an
 acceptance sweep that lists what has <em>not</em> been verified, and a commit history where every
 message says why. <strong>Every claim below can be checked in the repository.</strong> Anything
 that could not be, is not here.</p>`,
@@ -38,8 +38,11 @@ what the database and settings store require. It is checked at build time rather
 convention — a Gradle task fails if a Compose artifact reaches a core module's classpath.</p>
 <p>Months later, when Android TV was admitted into v1.0, the argument was not that it would be
 cheap. It was that the engine had already been confirmed running on the target television, so a
-television frontend was a presentation layer and nothing more. <strong>That invariant is why the
-question of a desktop or browser frontend is a question at all</strong> rather than a rewrite.</p>
+television frontend was a presentation layer and nothing more.</p>
+<p>It has a limit, and December 2026 found it. LG and Samsung run no Kotlin for Android, so
+<a href="/wiki/web-app">the app for them</a> had to be written a second time. What carried over was not
+code but the rules: every one of them was already a small function with a test, so each could be ported
+beside its test and held to the same answers.</p>
 <p>This is the part of the method that transfers: an agent is very fast at filling in a shape,
 and very willing to fill in a bad one. Deciding the shape first is what makes the speed
 useful.</p>`,
@@ -48,7 +51,7 @@ useful.</p>`,
           id: 'amendments',
           title: 'The scope was frozen, and the freeze was amended in public',
           html: `
-<p>Nine amendments, each dated, each saying what it decided, why, what it cost and what it did
+<p>Twenty amendments, each dated, each saying what it decided, why, what it cost and what it did
 not change. The strongest is the fourth, because it is an admission rather than an expansion: it
 records that the previous amendment's scope <em>was never delivered</em>. On a television a
 viewer could not open a film, could not see episodes, could not reach any setting, and could not
