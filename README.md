@@ -1,6 +1,6 @@
 # Quiblo wiki
 
-Documentation for Quiblo, a free and open-source Android IPTV client — what it is, what it
+Documentation for Quiblo, a free and open-source IPTV player — what it is, what it
 deliberately is not, how it is built, and what has been learned building it.
 
 An Angular 22 single-page application with no backend. Everything is static: the content is
@@ -36,7 +36,7 @@ sidebar, the contents, the search index and the neighbour links all follow.
 
 ## The code reference
 
-`src/app/api/` is a second, parallel body of content: 12 packages and 92 types, each with
+`src/app/api/` is a second, parallel body of content: 15 packages and 124 types, each with
 what it is for and what it must not be used for. It has **its own landing page at `/api`**
 as well as appearing in the wiki sidebar — someone hunting for a class opens it directly,
 someone reading the documentation meets it as the last section.

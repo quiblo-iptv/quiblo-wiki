@@ -30,8 +30,8 @@ export const SOCIAL_IMAGE = `${SITE_ORIGIN}/og-image.png`;
  * cut mid-clause reads as a page that could not say what it was.
  */
 export const SITE_DESCRIPTION =
-  'Quiblo is a free, open source IPTV player for Android phones and Android TV. ' +
-  'Bring your own M3U or Xtream playlist — no ads, no accounts, no tracking.';
+  'Quiblo is a free, open source IPTV player for Android, Android TV, computers, LG and Samsung. ' +
+  'Bring your own playlist. No ads, no accounts, no tracking.';
 
 /**
  * Three linked entities rather than one.
@@ -53,12 +53,12 @@ export function siteGraph(): unknown {
         description: SITE_DESCRIPTION,
         applicationCategory: 'MultimediaApplication',
         applicationSubCategory: 'IPTV player',
-        operatingSystem: 'Android 11+, Android TV, Google TV',
+        operatingSystem: 'Android 11+, Android TV, Google TV, Windows, macOS, Linux, webOS, Tizen',
         url: SITE_ORIGIN,
         downloadUrl: `${REPOSITORY}/releases/latest`,
         installUrl: `${REPOSITORY}/releases/latest`,
         codeRepository: REPOSITORY,
-        programmingLanguage: 'Kotlin',
+        programmingLanguage: ['Kotlin', 'TypeScript', 'Rust'],
         license: 'https://www.gnu.org/licenses/gpl-3.0.html',
         image: SOCIAL_IMAGE,
         // Zero, stated as a price rather than left out. "Free" is the single most searched
@@ -76,6 +76,9 @@ export function siteGraph(): unknown {
           'Programme guide with now, next and a full timeline',
           'Subtitles and multiple audio tracks',
           'Android TV and Google TV, driven by a remote',
+          'Previews for Windows, macOS, Linux, LG and Samsung televisions',
+          'A phone as the remote and keyboard of the television, over Bluetooth',
+          'Setting a television up from a phone with a QR code, with no website in between',
           'Continue watching, favourites and local profiles',
           'No ads, no accounts, no tracking and no backend',
         ],
@@ -158,15 +161,31 @@ export const FAQ: readonly { question: string; answer: string }[] = [
       'remote, alongside the phone and tablet build. Both are in every release.',
   },
   {
+    question: 'Does Quiblo work on a computer, an LG or a Samsung television?',
+    answer:
+      'Yes, as previews. There are installers for Windows, macOS and Linux, and packages for LG ' +
+      'and Samsung televisions from 2020 on. Those two are installed through the television\'s own ' +
+      'developer mode, because neither maker allows anything else outside its store.',
+  },
+  {
+    question: 'Can I use my phone as the remote?',
+    answer:
+      'Yes. Quiblo Remote is a small Android app that finds Quiblo on Android TV, on Windows and ' +
+      'on LG by itself, moves through it and types into it in any language. On a computer, an ' +
+      'iPhone can do it from its browser.',
+  },
+  {
     question: 'Does Quiblo track me?',
     answer:
       'No. There is no account, no telemetry and no server of ours anywhere in the path. ' +
-      'Quiblo makes no network request to any host you did not configure yourself.',
+      'Quiblo contacts the hosts you configure yourself, and once each time it opens our releases ' +
+      'page on GitHub, to see whether there is a newer version. You can switch that off.',
   },
   {
     question: 'Where do I download Quiblo?',
     answer:
-      'From the releases page on GitHub. Each release carries two APKs — one for phones and ' +
-      'tablets, one for Android TV and Google TV — and they are signed with the same key.',
+      'From the releases page on GitHub. Each release carries a file for each kind of screen: one ' +
+      'APK for phones and tablets, one for Android TV and Google TV, one for Quiblo Remote, and ' +
+      'the previews for LG and Samsung. Some also have installers for computers.',
   },
 ];

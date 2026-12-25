@@ -17,11 +17,12 @@ import { FAQ } from '../core/structured-data';
           this page is. Somebody arriving from a search has not heard the name before, and
           "The Quiblo wiki" answered a question only a returning reader was asking.
         -->
-        <h1>Quiblo — a free, open source IPTV player for Android and Android TV</h1>
+        <h1>Quiblo — a free, open source IPTV player for phones, televisions and computers</h1>
         <p class="page__summary">
           Plays Live TV, films and series from playlists <strong>you</strong> supply — an M3U
           or M3U8 URL or file, or an Xtream Codes account. No ads, no accounts, no tracking,
-          no backend, and no server of ours anywhere in the path.
+          no backend, and no server of ours anywhere in the path. On Android and Android TV, and
+          as previews on Windows, macOS, Linux, LG and Samsung.
         </p>
 
         <!--
@@ -45,7 +46,7 @@ import { FAQ } from '../core/structured-data';
       </header>
 
       <p class="prose">
-        Written for two readers: someone who has just been handed the APK and wants to know
+        Written for two readers: someone who has just been handed the app and wants to know
         what it does, and someone about to change the code and needs to know why it is shaped
         the way it is. The first two parts are for the first reader, the last two for the
         second, and the history in between is for both.

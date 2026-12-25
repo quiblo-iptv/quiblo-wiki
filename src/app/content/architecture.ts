@@ -1,11 +1,12 @@
 import type { WikiPart } from '../core/wiki.model';
+import { PHONE_AND_SCREEN, WEB_APP } from './beyond-android';
 import { BROWSE_FLOW, MODULE_GRAPH, STABLE_KEY } from './diagrams';
 
 export const ARCHITECTURE: WikiPart = {
   id: 'architecture',
   title: 'Architecture',
   blurb:
-    'How the code is arranged and why. The layering, the module map, the path data takes from a provider to the screen, and the four subsystems worth understanding on their own.',
+    'How the code is arranged and why. The layering, the module map, the path data takes from a provider to the screen, the subsystems worth understanding on their own, and the half of the repository that is not Android.',
   pages: [
     {
       slug: 'architecture-overview',
@@ -22,7 +23,9 @@ ${MODULE_GRAPH}
 <p>An application depends on features; features depend on core and source; core depends only
 on core. Nothing points back up, and nothing skips sideways between features — a feature
 that needs something from another feature is a sign that the something belongs in
-<code>:core:*</code>.</p>`,
+<code>:core:*</code>.</p>
+<p>This is the Android half of the repository. Computers, LG and Samsung have
+<a href="/wiki/web-app">a half of their own</a>, layered the same way.</p>`,
         },
         {
           id: 'no-compose',
@@ -66,7 +69,7 @@ that survives the on-screen keyboard, the fix went into a shared component rathe
 copied into the two screens that need typing: a copy each is how a fix lands in one and is
 forgotten in the other.</p>
 <h4>What is shared when the drawing cannot be</h4>
-<p>Sometimes both apps need the same answer and cannot possibly draw it the same way. The
+<p>Sometimes two apps need the same answer and cannot possibly draw it the same way. The
 programme timeline is the clearest case: a phone drags it under a finger and a television walks
 it with a D-pad, but <em>where each programme sits</em>, how wide it is and which one is on now
 are the same arithmetic on both.</p>
@@ -106,9 +109,12 @@ credentials, <strong>OkHttp</strong> for network, <strong>Media3</strong> for pl
   <thead><tr><th>Module</th><th>Holds</th></tr></thead>
   <tbody>
     <tr><td><code>:app</code></td><td>The phone assembly: the activity, the navigation graph, the Koin module list, the manifest.</td></tr>
-    <tr><td><code>:app-tv</code></td><td>The television assembly, and <em>all</em> of its UI. The TV screens live here rather than in <code>:feature-tv:*</code> modules — there is one consumer, and a module per screen would be structure without benefit.</td></tr>
+    <tr><td><code>:app-tv</code></td><td>The television assembly, and <em>all</em> of its UI. The TV screens live here rather than in <code>:feature-tv:*</code> modules — there is one consumer, and a module per screen would be structure without benefit. So do the page behind the QR code and the receiver for Quiblo Remote.</td></tr>
+    <tr><td><code>:app-remote</code></td><td><a href="/wiki/quiblo-remote">Quiblo Remote</a>: finding a Quiblo, the arrows and the keyboard. It depends on no catalogue, no player and no source.</td></tr>
   </tbody>
-</table>`,
+</table>
+<p>What is not Android is in <code>web/</code>, which Gradle knows nothing about. See
+<a href="/wiki/web-app">Beyond Android</a>.</p>`,
         },
         {
           id: 'core',
@@ -123,6 +129,7 @@ credentials, <strong>OkHttp</strong> for network, <strong>Media3</strong> for pl
     <tr><td><code>:core:datastore</code></td><td>Preferences, and the encrypted credential store. Credentials live here and never in the database.</td></tr>
     <tr><td><code>:core:media</code></td><td>The player, behind <code>PlayerController</code>. The only module that knows ExoPlayer exists.</td></tr>
     <tr><td><code>:core:network</code></td><td>The OkHttp client and its configuration.</td></tr>
+    <tr><td><code>:core:remote</code></td><td><a href="/wiki/phone-and-screen#conversation">What a phone and a Quiblo say to each other</a>, both ends of it: the pairing, the seals, the buttons. Pure JVM, with no radio in it. The radios are the apps'.</td></tr>
     <tr><td><code>:core:common</code></td><td>Small shared utilities. Deliberately thin — a large "common" module is a sign the layering has failed.</td></tr>
   </tbody>
 </table>`,
@@ -151,9 +158,14 @@ runtime null.</p>`,
           html: `
 <p><code>:feature:browse</code>, <code>:feature:live</code>, <code>:feature:vod</code>,
 <code>:feature:series</code>, <code>:feature:player</code>, <code>:feature:favorites</code>,
-<code>:feature:sources</code>, <code>:feature:settings</code>.</p>
-<p>Each holds a ViewModel and the phone's composables for one area. The television depends on
-these modules for their ViewModels and Koin wiring and supplies its own composables.</p>
+<code>:feature:sources</code>, <code>:feature:settings</code>, <code>:feature:remote</code>,
+<code>:feature:sync</code>, <code>:feature:designsystem</code>.</p>
+<p>Each of the first eight holds a ViewModel and the phone's composables for one area. The television
+depends on them for their ViewModels and Koin wiring and supplies its own composables.</p>
+<p>The last three are different. <code>:feature:remote</code> is the phone as a Bluetooth keyboard, which
+the phone app and Quiblo Remote both offer. <code>:feature:sync</code> is the refresh that runs while the
+app is closed. <code>:feature:designsystem</code> is the colours, the typeface and the shapes every app is
+drawn with.</p>
 <p><code>:feature:browse</code> is the interesting one: <code>BrowseViewModel</code> is
 parameterised by a feed — a kind plus a favourites flag — so Live, Movies, Series and
 Favourites are one implementation rather than four. They differ in what they show, not in how
@@ -179,6 +191,11 @@ ${BROWSE_FLOW}
 <p>A refresh is the only time a provider is touched in bulk. It parses the catalogue and
 writes it into Room in a single transaction, chunked because SQLite binds a limited number of
 variables per statement and a twenty-thousand-entry playlist exceeds it comfortably.</p>
+<p>There are two kinds. The one you press Refresh for replaces the source's rows.
+<code>LaunchSync</code>, which runs when the app opens and when it comes back after more than fifteen
+minutes, <em>merges</em>: it keeps every id and arrival date and writes only the rows that differ, so a
+provider with nothing new costs the requests and not one write. A list that failed to load is never taken
+for an empty one. What was stored stays.</p>
 <p>Everything after that is a database query. Browsing, filtering, searching and favouriting
 never touch the network — which is what makes the app offline-tolerant and what keeps a
 large account from being a request storm.</p>`,
@@ -338,7 +355,7 @@ series would otherwise return almost no films.</p>`,
       slug: 'database',
       title: 'The database',
       summary:
-        'Eleven schema versions, why favourites are their own table, and how identity survives a refresh.',
+        'Twenty-seven schema versions, why favourites are their own table, and how identity survives a refresh.',
       sections: [
         {
           id: 'identity',
@@ -349,8 +366,10 @@ ${STABLE_KEY}
 <p>A refresh replaces a source's catalogue wholesale: delete every row, insert the new ones.
 Every primary key therefore changes, and anything keyed by primary key is destroyed.</p>
 <p>So each row carries a <strong>stable key</strong> — the provider's own identity for that
-item — and everything that must outlive a refresh is keyed by it: favourites, resume points,
-guide entries, cached metadata. It is why favourites are a separate table rather than a
+item — and everything that must outlive a refresh is keyed by it, together with the account it came
+from: favourites, resume points, picked subtitles, guide entries. The account matters because providers
+number their films from one. Until 0.38.0 a resume point was keyed by the number alone, and a new
+provider's films offered to start where the old one's had stopped. It is why favourites are a separate table rather than a
 boolean column, and the join is done in SQL so a twenty-thousand-row list is not re-mapped
 every time one is toggled.</p>`,
         },
@@ -363,13 +382,18 @@ every time one is toggled.</p>`,
   <tbody>
     <tr><td><code>sources</code></td><td>Configured playlists and accounts</td><td><strong>No credentials.</strong> Those are encrypted in DataStore</td></tr>
     <tr><td><code>channels</code></td><td>Every playable item: live, film and series rows</td><td>Replaced wholesale on refresh</td></tr>
-    <tr><td><code>profiles</code></td><td>Who is watching</td><td>Owns favourites and resume points, and nothing else</td></tr>
+    <tr><td><code>profiles</code></td><td>Who is watching</td><td>Owns every table below that has a profile in its key. A person's settings are in DataStore, under the same id</td></tr>
     <tr><td><code>favorites</code></td><td>Favourites</td><td>Keyed by profile + source + stable key</td></tr>
-    <tr><td><code>resume_positions</code></td><td>Where you stopped, and enough to list it as history</td><td>Keyed by profile + stable key. Denormalised on purpose — see below</td></tr>
+    <tr><td><code>resume_positions</code></td><td>Where you stopped, and enough to list it as history</td><td>Keyed by profile + source + stable key. Denormalised on purpose — see below</td></tr>
     <tr><td><code>programmes</code></td><td>Guide entries</td><td>Source-agnostic: adding XMLTV later needs no migration</td></tr>
-    <tr><td><code>title_metadata</code></td><td>Cached film and series information</td><td>Keyed by cleaned title <em>and</em> kind</td></tr>
+    <tr><td><code>title_metadata</code></td><td>Cached film and series information</td><td>Keyed by cleaned title, kind <em>and</em> year</td></tr>
     <tr><td><code>channel_logos</code></td><td>The optional logo reference index</td><td>A cache of a public catalogue, not user data</td></tr>
-    <tr><td><code>category_overrides</code></td><td>Local renames and hides</td><td>Keyed by the provider's own title</td></tr>
+    <tr><td><code>category_overrides</code></td><td>Local renames, hides and moves</td><td>Keyed by profile and the provider's own title</td></tr>
+    <tr><td><code>series_preferences</code></td><td>How one series is laid out: merged seasons, newest first</td><td>No row means the defaults</td></tr>
+    <tr><td><code>picked_subtitles</code></td><td>Which file from the device belongs to which title</td><td>The file itself is copied into the app</td></tr>
+    <tr><td><code>popular_titles</code></td><td>The week's popular lists</td><td>A cache of a public answer</td></tr>
+    <tr><td><code>feed_rows</code></td><td>The rows of Home as they were last worked out</td><td>Arithmetic, kept so Home opens at once</td></tr>
+    <tr><td><code>watch_events</code>, <code>title_opinions</code></td><td>What was watched and when, and the thumbs</td><td>What suggestions are made from. It never leaves the device</td></tr>
   </tbody>
 </table>`,
         },
@@ -393,9 +417,10 @@ of history missing.</p>`,
           title: 'How a profile scopes anything',
           html: `
 <p>Two tables gained a <code>profileId</code> in their <em>primary key</em>, not merely as a
-column: <code>favorites</code> is keyed by profile, source and stable key, and
-<code>resume_positions</code> by profile and stable key. Two people can therefore hold the
-same favourite and stop at different points in the same film, which is the entire feature.</p>
+column: <code>favorites</code> and <code>resume_positions</code> are both keyed by profile, source and
+stable key. Two people can therefore hold the
+same favourite and stop at different points in the same film, which is the entire feature. Category
+edits, series layouts and what suggestions are made from followed them later.</p>
 <p>The foreign key to <code>profiles</code> cascades on delete, and that is doing real work.
 <strong>Guest data does not outlive its session because the database enforces it</strong>,
 not because every screen remembers to help: deleting the guest row takes its favourites and
@@ -415,13 +440,14 @@ question does not stay open.</p>`,
         },
         {
           id: 'metadata-key',
-          title: 'Why metadata is keyed by title and kind',
+          title: 'Why metadata is keyed by title, kind and year',
           html: `
 <p>Cached film and series information is keyed by the <em>cleaned search title</em> plus the
-kind, rather than by channel id.</p>
+kind and the year, rather than by channel id.</p>
 <p>By id, a refresh would reassign every id and throw the whole cache away for no reason. By
 title alone, "Fargo" the film and "Fargo" the series would be one record, and whichever tab
-you opened first would answer for the other.</p>
+you opened first would answer for the other. The year came later, when <em>Dune</em> of 1984 and
+<em>Dune</em> of 2021 turned out to share a plot.</p>
 <p>Negative answers are cached too. "The service was asked and had nothing" is an answer, and
 re-requesting it on every visit is the most wasteful thing a cache can do.</p>`,
         },
@@ -429,7 +455,7 @@ re-requesting it on every visit is the most wasteful thing a cache can do.</p>`,
           id: 'migrations',
           title: 'Migrations',
           html: `
-<p>Eleven versions so far, every one with a real migration. <strong>Destructive migration is
+<p>Twenty-seven versions so far, every one with a real migration. <strong>Destructive migration is
 deliberately not enabled</strong> — silently dropping a user's configured sources on a schema
 change would be a data-loss bug, and an acceptance criterion requires version mismatches to
 be handled explicitly rather than by discarding state.</p>
@@ -448,6 +474,13 @@ declare fails loudly at launch rather than subtly later.</p>
     <tr><td>8 → 9</td><td>Channel logo index</td></tr>
     <tr><td>9 → 10</td><td>The two missing indices — see <a href="/wiki/data-flow#defects">the browse defects</a></td></tr>
     <tr><td>10 → 11</td><td>Profiles, and re-keying favourites and resume positions onto them</td></tr>
+    <tr><td>11 → 12</td><td>The year in the metadata key</td></tr>
+    <tr><td>12 → 16</td><td>Faces for profiles, series layouts, picked subtitles, and when the provider added a title</td></tr>
+    <tr><td>16 → 19</td><td>A year and a running time for metadata, the popular lists, and each title's cleaned name and writing systems</td></tr>
+    <tr><td>19 → 22</td><td>Moved categories, remembered Home rows, and what suggestions are made from</td></tr>
+    <tr><td>22 → 24</td><td>Category edits per profile, and the index that made merging duplicates quick</td></tr>
+    <tr><td>24 → 25</td><td><strong>The password taken out of every stored stream address</strong></td></tr>
+    <tr><td>25 → 27</td><td>The live format of an account, and resume points that belong to the account</td></tr>
   </tbody>
 </table>
 <p>Version 10 is pure index creation: no data moves and no columns change, so it cannot lose
@@ -460,7 +493,13 @@ across, drop the old, rename. The copy is where the user's data is, and it is a 
 <p>Profile 1 is created by the same migration and named <strong>Default</strong>, because
 everything on the device at that moment belongs to whoever has been using the app. An upgrade
 that offered a fresh empty profile instead would look exactly like having lost every
-favourite.</p>`,
+favourite.</p>
+<h4>The one that got stuck</h4>
+<p>Version 25 was correct, tested, and unusable. It rewrote stream addresses one row at a time with
+nothing to look each row up by, so on a real catalogue it took minutes to hours, and every screen waited
+behind it. Closing the app started it again from the beginning. 0.27.1 did the same work in seconds.
+<strong>A migration test proves what the data looks like afterwards. It says nothing about how long
+fifty thousand rows take</strong>, unless it is given fifty thousand rows.</p>`,
         },
       ],
     },
@@ -511,7 +550,11 @@ data.</p>
 it: <code>android.util.Log</code> does not resolve there. Temporary instrumentation uses
 <code>println</code> and is read back from logcat.</p>
 <p><strong>Never log a request URL.</strong> It carries the username and the password. This is
-an acceptance criterion, not a style preference.</p>`,
+an acceptance criterion, not a style preference.</p>
+<p><strong>Nor store one.</strong> A stream's address has the same two things in its path, and until
+0.27.0 every row in the database held one. A row names the stream now, and the address is put together at
+the moment something plays, with each part escaped: an account with a <code>#</code> in its password
+used to list everything and play nothing.</p>`,
         },
         {
           id: 'limits',
@@ -529,7 +572,8 @@ They are easy to remove by accident and each covers a different failure.</p>
     survives a future caller reintroducing a storm from a screen nobody has written yet.
     <a href="/wiki/source-layer#bucket-arithmetic">Its arithmetic has a trap in it</a>.</li>
   <li><strong>A block gate covering every call path</strong> — refresh, guide, series details
-    and film details. When a panel refuses, the app stops asking for fifteen minutes. The
+    and film details. When a panel refuses, the app stops asking that panel for fifteen minutes. There is
+    one gate for each account: a single one, until 0.38.0, kept every other provider waiting too. The
     catalogue walk stops at the first refusal; four of its seven calls used to swallow a
     block as "this account has no films" and carry on.</li>
   <li><strong>The backoff is persisted.</strong> The first thing a blocked user does is
@@ -678,9 +722,15 @@ policy and the load-error policy are fixed at construction.</p>`,
         },
         {
           id: 'engine',
-          title: 'Three other things the engine is told',
+          title: 'Other things the engine is told',
           html: `
 <ul>
+  <li><strong>Skips and resumes land on a keyframe</strong> — the next one going forward, the one before
+    going back. Anywhere else, some hardware decoders drop frames for as long as the film plays.</li>
+  <li><strong>A film gets a fresh player.</strong> Leaving one lets the engine go. A player kept for the
+    next film played it at four fifths of its frames until the app was closed.</li>
+  <li><strong>A live channel you are not watching is let go of</strong>, not paused. A paused one keeps
+    downloading, and holds the account's one connection.</li>
   <li><strong>OkHttp, not <code>HttpURLConnection</code>.</strong> Media3's default holds no
     connection pool we control, so every segment paid a fresh TCP and TLS handshake. It is
     wrapped rather than swapped outright: a playlist imported from storage is a
@@ -763,10 +813,13 @@ restoration is the most likely thing to undo it.</p>
 shell, so no screen below it has a state for "nobody has chosen yet" — see
 <a href="/wiki/database#profiles">how a profile scopes anything</a>. The phone does the same
 thing for the same reason.</p>
-<p>Five tabs, and which are on the bar is a design decision rather than a listing of the
-features: Search first and icon-only, then the three catalogues and Favourites. Sources sits
+<p>Six tabs, and which are on the bar is a design decision rather than a listing of the
+features: Home, Search, then the three catalogues and Favourites. Home is first because it is where the
+app opens and where Back comes to rest. Playlists sit
 in Settings instead, because every position on the bar is one more press between a viewer and
-what they came to watch, and adding a playlist is done once.</p>`,
+what they came to watch, and adding a playlist is done once.</p>
+<p>The program for <a href="/wiki/web-app">computers, LG and Samsung</a> draws this frontend again in
+TypeScript, from these same rules.</p>`,
         },
         {
           id: 'reuse',
@@ -787,7 +840,7 @@ cannot disagree about what "half way" means, and neither can drift when the stat
 <p>Focus is the whole interface on a television, and all three of these were invisible from
 reading the code.</p>
 <h4>Selection following focus</h4>
-<p>The tab bar was five focusables that selected themselves when focused. Any content change
+<p>The tab bar was then five focusables that selected themselves when focused. Any content change
 that destroyed the focused element left Compose with no target; it fell back to the first
 focusable in the tree, which was a tab, which selected itself. Content could silently change
 which tab you were on.</p>
@@ -962,9 +1015,14 @@ cover for the thing it is serving, and second-guessing it is how a grid ends up 
 wrong film's poster.</p>
 <p>Both fill the same gap and are held in one map rather than two, because the consumer's
 question is a single question — "is there anything to show in this empty frame?" — and a tile
-has no use for the distinction.</p>`,
+has no use for the distinction.</p>
+<p>A provider's link that no longer loads counts as an empty frame. For a while it did not, and a
+whole page of a catalogue could be blank with a cover for every title one request away.</p>`,
         },
       ],
     },
+
+    WEB_APP,
+    PHONE_AND_SCREEN,
   ],
 };
